@@ -22,7 +22,7 @@
       <key>DNSSettings</key>
       <dict>
         <key>DNSProtocol</key><string>HTTPS</string>
-        <key>ServerURL</key><string>https://dns.controld.com/zc2p98qz3k</string>
+        <key>ServerURL</key><string>https://1j3wfcosjhu.dns.controld.com/dns-query</string>
         <key>ServerAddresses</key>
         <array>
           <string>76.76.2.22</string>
