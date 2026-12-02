@@ -1,0 +1,50 @@
+{
+  "name": "private-dns",
+  "productName": "Private DNS",
+  "version": "1.2.1",
+  "description": "One-click encrypted private DNS for Windows.",
+  "main": "main.js",
+  "scripts": {
+    "dist": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
+  },
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.privatedns.app",
+    "productName": "Private DNS",
+    "asar": true,
+    "directories": {
+      "output": "../dist"
+    },
+    "files": [
+      "**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "scripts/dns.ps1",
+        "to": "scripts/dns.ps1"
+      }
+    ],
+    "publish": {
+      "provider": "github",
+      "owner": "jhonmark0",
+      "repo": "Private-DNS"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "Private-DNS-Windows-Setup.exe"
+    }
+  }
+}

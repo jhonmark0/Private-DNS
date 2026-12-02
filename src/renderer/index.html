@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Private DNS</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="titlebar">
+    <div class="brand">
+      <img src="../assets/icon-24.png" alt="" width="20" height="20">
+      <span>Private DNS</span>
+    </div>
+    <div class="window-controls">
+      <button class="win-btn" id="win-min" type="button" aria-label="Minimize" title="Minimize">
+        <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">
+          <path d="M0 5h10" stroke="currentColor" stroke-width="1"></path>
+        </svg>
+      </button>
+      <button class="win-btn close" id="win-close" type="button" aria-label="Close" title="Close">
+        <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">
+          <path d="M0 0l10 10M10 0L0 10" stroke="currentColor" stroke-width="1"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page" id="main-view">
+    <section class="card hero">
+      <div class="hero-top">
+        <span class="eyebrow">THIS PC</span>
+        <button
+          class="switch"
+          id="toggle"
+          type="button"
+          role="switch"
+          aria-checked="false"
+          aria-label="Private DNS"
+          disabled
+        >
+          <span class="switch-knob">
+            <span class="spinner" aria-hidden="true"></span>
+          </span>
+        </button>
+      </div>
+      <h1 class="hero-title" id="state-title">Checking</h1>
+      <p class="hero-sub" id="state-sub">Reading the DNS settings</p>
+      <div class="chips">
+        <span class="chip" id="chip-network">
+          <span class="chip-dot" aria-hidden="true"></span>
+          <span id="chip-network-text">No network</span>
+        </span>
+        <span class="chip" id="chip-crypto">
+          <span class="chip-dot" aria-hidden="true"></span>
+          <span id="chip-crypto-text">Off</span>
+        </span>
+      </div>
+    </section>
+
+    <section class="card facts">
+      <div class="fact">
+        <span>Network</span>
+        <span class="fact-value" id="fact-network">This PC</span>
+      </div>
+      <div class="divider"></div>
+      <div class="fact">
+        <span>DNS servers</span>
+        <span class="fact-value mono" id="fact-dns">Automatic</span>
+      </div>
+      <div class="divider"></div>
+      <div class="fact">
+        <span>Encryption</span>
+        <span class="fact-value" id="fact-crypto">Not in use</span>
+      </div>
+    </section>
+
+    <p class="notice" id="notice" role="status" aria-live="polite" hidden></p>
+
+    <button class="gear" id="settings-open" type="button" aria-label="DNS settings" title="DNS settings">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.09a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"></path>
+      </svg>
+      <span>DNS settings</span>
+    </button>
+  </main>
+
+  <section class="page settings" id="settings-view" hidden>
+    <section class="card settings-card">
+      <h2>Custom DNS</h2>
+      <p class="hint">Leave both fields empty to use the built-in servers.</p>
+      <input class="field" id="dns-1" type="text" inputmode="numeric" placeholder="DNS server" autocomplete="off" spellcheck="false" maxlength="15">
+      <input class="field" id="dns-2" type="text" inputmode="numeric" placeholder="Backup server (optional)" autocomplete="off" spellcheck="false" maxlength="15">
+      <p class="settings-error" id="settings-error" role="status" aria-live="polite" hidden></p>
+      <div class="settings-actions">
+        <button class="btn ghost" id="settings-cancel" type="button">Cancel</button>
+        <button class="btn primary" id="settings-save" type="button">Save</button>
+      </div>
+    </section>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

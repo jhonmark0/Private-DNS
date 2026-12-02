@@ -27,3 +27,21 @@ All three files are on one page: **https://private-dns-amber.vercel.app/**
 Open the link, pick your device, and install. Windows SmartScreen and Android's "install from this source" prompt will show because the builds are unsigned. Turning the switch off, or removing the profile in Settings, restores your previous DNS settings.
 
 The same page is also served by GitHub Pages from this repository: https://jhonmark0.github.io/Private-DNS/
+
+## Source and builds
+
+The Windows application source is in src/. Build it with Node.js 20 or newer:
+
+    cd src
+    npm ci
+    npm run dist
+
+The Android source is in Android/app/. It requires JDK 17, Android platform 34,
+and Android build tools 34.0.0. Run bash Android/build.sh from Git Bash, or set
+ANDROID_SDK_ROOT and JAVA_HOME to your local installations.
+
+The iPhone download is a configuration profile under iPhone/.
+
+Signing keys and generated build directories are local-only and excluded from Git.
+Android release APKs must use the existing release signing key to install as updates.
+Release installers and update metadata are attached to GitHub releases.

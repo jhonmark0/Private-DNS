@@ -1,0 +1,23 @@
+# Generated build output
+/dist/
+/Android/build/
+/Android/*.apk
+/Android/*.idsig
+/PC/
+/release-v*/
+/src/node_modules/
+/iPhone/site/dist/
+
+# Local signing keys and machine-specific files
+*.jks
+*.keystore
+.env
+.env.*
+**/data/
+.vercel/
+iPhone/site/.Private DNS.qoder.site
+
+# Logs and editor state
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,12 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('api', {
+  status: () => ipcRenderer.invoke('dns:status'),
+  apply: () => ipcRenderer.invoke('dns:apply'),
+  restore: () => ipcRenderer.invoke('dns:restore'),
+  settings: () => ipcRenderer.invoke('settings:get'),
+  saveSettings: (payload) => ipcRenderer.invoke('settings:save', payload),
+  resize: (height) => ipcRenderer.invoke('ui:resize', Number(height)),
+  minimize: () => ipcRenderer.invoke('ui:minimize'),
+  close: () => ipcRenderer.invoke('ui:close')
+});
