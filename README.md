@@ -40,7 +40,7 @@ The Android source is in Android/app/. It requires JDK 17, Android platform 34,
 and Android build tools 34.0.0. Run bash Android/build.sh from Git Bash, or set
 ANDROID_SDK_ROOT and JAVA_HOME to your local installations.
 
-The iPhone download is a configuration profile under iPhone/.
+The iPhone configuration profile is in downloads/.
 
 Signing keys and generated build directories are local-only and excluded from Git.
 Android release APKs must use the existing release signing key to install as updates.
