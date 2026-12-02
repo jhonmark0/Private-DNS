@@ -22,11 +22,10 @@ Private DNS blocks ads and trackers before they load. It runs as a system-wide D
 
 ## Download
 
-All three files are on one page: **https://private-dns-amber.vercel.app/**
+All three files are on the [Private DNS download page](https://jhonmark0.github.io/Private-DNS/).
 
 Open the link, pick your device, and install. Windows SmartScreen and Android's "install from this source" prompt will show because the builds are unsigned. Turning the switch off, or removing the profile in Settings, restores your previous DNS settings.
 
-The same page is also served by GitHub Pages from this repository: https://jhonmark0.github.io/Private-DNS/
 
 ## Source and builds
 
