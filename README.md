@@ -44,3 +44,7 @@ The signed iPhone configuration profile is in downloads/ and uses the same NextD
 Signing keys and generated build directories are local-only and excluded from Git.
 Android release APKs must use the existing release signing key to install as updates.
 Release installers and update metadata are attached to GitHub releases.
+
+Windows checks for updates at launch and automatically downloads, installs, and restarts
+when a newer release is available. Android checks at launch and offers the APK update;
+Android then requires confirmation in its system installer.

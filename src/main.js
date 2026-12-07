@@ -246,49 +246,31 @@ let tray = null;
 function setupWindowsUpdater() {
   if (capturePath || !app.isPackaged) return;
   let downloadRequested = false;
-  autoUpdater.autoDownload = false;
-  autoUpdater.autoInstallOnAppQuit = false;
-  autoUpdater.on('error', () => {
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.on('error', (error) => {
+    console.error('Windows update failed:', error);
     if (!downloadRequested) return;
     downloadRequested = false;
-    dialog.showMessageBox(mainWindow, {
+    const options = {
       type: 'error',
       title: 'Update download failed',
-      message: 'Private DNS could not download the update. Try again later.',
+      message: 'Private DNS could not install the update. Try again later.',
       buttons: ['OK']
-    });
+    };
+    if (mainWindow) dialog.showMessageBox(mainWindow, options);
+    else dialog.showMessageBox(options);
   });
-  autoUpdater.on('update-available', async (info) => {
-    const choice = await dialog.showMessageBox(mainWindow, {
-      type: 'info',
-      title: 'Private DNS update available',
-      message: `Version ${info.version} is ready to install.`,
-      detail: 'Download and install the update now?',
-      buttons: ['Update now', 'Later'],
-      defaultId: 0,
-      cancelId: 1,
-      noLink: true
-    });
-    if (choice.response === 0) {
-      downloadRequested = true;
-      autoUpdater.downloadUpdate().catch(() => {});
-    }
+  autoUpdater.on('update-available', () => {
+    downloadRequested = true;
   });
-  autoUpdater.on('update-downloaded', async (info) => {
+  autoUpdater.on('update-downloaded', () => {
     downloadRequested = false;
-    const choice = await dialog.showMessageBox(mainWindow, {
-      type: 'info',
-      title: 'Update ready to install',
-      message: `Version ${info.version} has been downloaded.`,
-      detail: 'Restart Private DNS to finish installing the update.',
-      buttons: ['Install and restart', 'Later'],
-      defaultId: 0,
-      cancelId: 1,
-      noLink: true
-    });
-    if (choice.response === 0) autoUpdater.quitAndInstall(false, true);
+    autoUpdater.quitAndInstall(true, true);
   });
-  autoUpdater.checkForUpdates();
+  autoUpdater.checkForUpdates().catch((error) => {
+    console.error('Windows update check failed:', error);
+  });
 }
 
 function createWindow() {

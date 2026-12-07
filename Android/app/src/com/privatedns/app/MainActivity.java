@@ -21,6 +21,7 @@ import android.app.PendingIntent;
 import android.content.pm.PackageInstaller;
 import android.text.InputType;
 import android.text.method.DigitsKeyListener;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
@@ -36,6 +37,7 @@ import android.widget.Toast;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
@@ -45,6 +47,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
+    private static final String UPDATE_LOG_TAG = "PrivateDNS.Update";
     private static final int BG = 0xFFF5F5F7;
     private static final int CARD = 0xFFFFFFFF;
     private static final int TEXT = 0xFF1D1D1F;
@@ -530,7 +533,11 @@ public class MainActivity extends Activity {
                     connection.setRequestProperty("Accept", "application/vnd.github+json");
                     connection.setConnectTimeout(15000);
                     connection.setReadTimeout(15000);
-                    if (connection.getResponseCode() != 200) return;
+                    int responseCode = connection.getResponseCode();
+                    if (responseCode != HttpURLConnection.HTTP_OK) {
+                        Log.w(UPDATE_LOG_TAG, "Update check returned HTTP " + responseCode);
+                        return;
+                    }
 
                     BufferedReader reader = new BufferedReader(
                             new InputStreamReader(connection.getInputStream(), "UTF-8")
@@ -557,7 +564,10 @@ public class MainActivity extends Activity {
                             break;
                         }
                     }
-                    if (apkUrl == null || apkUrl.length() == 0) return;
+                    if (apkUrl == null || apkUrl.length() == 0) {
+                        Log.w(UPDATE_LOG_TAG, "Latest release has no Android APK asset");
+                        return;
+                    }
 
                     final String updateUrl = apkUrl;
                     handler.post(new Runnable() {
@@ -578,12 +588,13 @@ public class MainActivity extends Activity {
                                     .show();
                         }
                     });
-                } catch (Exception ignored) {
+                } catch (Exception error) {
+                    Log.w(UPDATE_LOG_TAG, "Could not check for updates", error);
                 } finally {
                     if (connection != null) connection.disconnect();
                 }
             }
-        }).start();
+        }, "private-dns-update-check").start();
     }
 
     private void downloadAndInstallUpdate(String apkUrl) {
@@ -591,47 +602,61 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
                 HttpURLConnection connection = null;
+                File apk = new File(getCacheDir(), "Private-DNS-Android-update.apk");
+                int sessionId = -1;
                 try {
                     connection = (HttpURLConnection) new URL(apkUrl).openConnection();
                     connection.setInstanceFollowRedirects(true);
                     connection.setConnectTimeout(30000);
                     connection.setReadTimeout(30000);
-                    if (connection.getResponseCode() != 200) return;
+                    int responseCode = connection.getResponseCode();
+                    if (responseCode != HttpURLConnection.HTTP_OK) {
+                        throw new IOException("APK download returned HTTP " + responseCode);
+                    }
 
-                    File apk = new File(getCacheDir(), "Private-DNS-Android-update.apk");
-                    InputStream input = connection.getInputStream();
-                    FileOutputStream output = new FileOutputStream(apk);
-                    byte[] buffer = new byte[8192];
-                    int read;
-                    while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
-                    output.close();
-                    input.close();
+                    try (InputStream input = connection.getInputStream();
+                         FileOutputStream output = new FileOutputStream(apk)) {
+                        byte[] buffer = new byte[8192];
+                        int read;
+                        while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
+                    }
 
                     PackageInstaller installer = getPackageManager().getPackageInstaller();
                     PackageInstaller.SessionParams params =
                             new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
                     params.setAppPackageName(getPackageName());
-                    int sessionId = installer.createSession(params);
-                    PackageInstaller.Session session = installer.openSession(sessionId);
-                    OutputStream sessionOutput = session.openWrite("Private-DNS-update", 0, apk.length());
-                    InputStream apkInput = new java.io.FileInputStream(apk);
-                    while ((read = apkInput.read(buffer)) != -1) sessionOutput.write(buffer, 0, read);
-                    sessionOutput.close();
-                    apkInput.close();
-                    session.fsync(sessionOutput);
+                    params.setSize(apk.length());
+                    sessionId = installer.createSession(params);
+                    try (PackageInstaller.Session session = installer.openSession(sessionId)) {
+                        try (OutputStream sessionOutput = session.openWrite("Private-DNS-update", 0, apk.length());
+                             InputStream apkInput = new java.io.FileInputStream(apk)) {
+                            byte[] buffer = new byte[8192];
+                            int read;
+                            while ((read = apkInput.read(buffer)) != -1) sessionOutput.write(buffer, 0, read);
+                            session.fsync(sessionOutput);
+                        }
 
-                    Intent intent = new Intent("com.privatedns.app.INSTALL_STATUS");
-                    PendingIntent pending = PendingIntent.getBroadcast(
-                            MainActivity.this,
-                            sessionId,
-                            intent,
-                            PendingIntent.FLAG_UPDATE_CURRENT
-                                    | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0)
-                    );
-                    session.commit(pending.getIntentSender());
-                    session.close();
-                    apk.delete();
+                        Intent intent = new Intent(MainActivity.this, UpdateInstallReceiver.class);
+                        intent.setAction(UpdateInstallReceiver.ACTION_INSTALL_STATUS);
+                        PendingIntent pending = PendingIntent.getBroadcast(
+                                MainActivity.this,
+                                sessionId,
+                                intent,
+                                PendingIntent.FLAG_UPDATE_CURRENT
+                                        | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0)
+                        );
+                        session.commit(pending.getIntentSender());
+                        sessionId = -1;
+                    }
                 } catch (Exception error) {
+                    Log.e(UPDATE_LOG_TAG, "Could not download or install update", error);
+                    if (sessionId != -1) {
+                        try {
+                            getPackageManager().getPackageInstaller().abandonSession(sessionId);
+                        } catch (Exception abandonError) {
+                            Log.w(UPDATE_LOG_TAG, "Could not abandon failed install session", abandonError);
+                        }
+                    }
                     handler.post(new Runnable() {
                         @Override
                         public void run() {
@@ -640,9 +665,12 @@ public class MainActivity extends Activity {
                     });
                 } finally {
                     if (connection != null) connection.disconnect();
+                    if (apk.exists() && !apk.delete()) {
+                        Log.w(UPDATE_LOG_TAG, "Could not delete downloaded APK from cache");
+                    }
                 }
             }
-        }).start();
+        }, "private-dns-update-download").start();
     }
 
     private void openSettings() {
