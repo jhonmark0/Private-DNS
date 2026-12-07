@@ -14,6 +14,7 @@
 
   const ui = {
     mainView: el('main-view'),
+    appVersion: el('app-version'),
     settingsView: el('settings-view'),
     gear: el('settings-open'),
     winMin: el('win-min'),
@@ -52,6 +53,19 @@
       const height = Math.ceil(document.body.getBoundingClientRect().height);
       if (height > 0) api.resize(height);
     });
+  }
+
+  async function renderAppVersion() {
+    try {
+      const version = await api.version();
+      if (typeof version !== 'string' || !version.trim()) {
+        throw new Error('The app version is unavailable.');
+      }
+      ui.appVersion.textContent = `Version ${version.trim()}`;
+    } catch (error) {
+      console.error('Could not read the app version:', error);
+      ui.appVersion.textContent = 'Version unavailable';
+    }
   }
 
   function showNotice(text, kind) {
@@ -260,6 +274,12 @@
   }
 
   async function init() {
+    if (api && typeof api.version === 'function') {
+      renderAppVersion();
+    } else {
+      console.error('The app version API is unavailable.');
+      ui.appVersion.textContent = 'Version unavailable';
+    }
     if (api && api.onUpdateProgress) api.onUpdateProgress(renderUpdateProgress);
     ui.toggle.addEventListener('click', toggle);
     ui.gear.addEventListener('click', openSettings);

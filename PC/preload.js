@@ -2,6 +2,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('api', {
   status: () => ipcRenderer.invoke('dns:status'),
+  version: () => ipcRenderer.invoke('app:version'),
   apply: () => ipcRenderer.invoke('dns:apply'),
   restore: () => ipcRenderer.invoke('dns:restore'),
   settings: () => ipcRenderer.invoke('settings:get'),

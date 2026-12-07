@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.ConnectivityManager;
@@ -229,6 +230,20 @@ public class MainActivity extends Activity {
         return column;
     }
 
+    private String appVersionLabel() {
+        try {
+            String versionName = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            if (versionName == null || versionName.trim().isEmpty()) {
+                Log.e(UPDATE_LOG_TAG, "App version name is missing.");
+                return "Version unavailable";
+            }
+            return "Version " + versionName.trim();
+        } catch (PackageManager.NameNotFoundException error) {
+            Log.e(UPDATE_LOG_TAG, "Could not read app version.", error);
+            return "Version unavailable";
+        }
+    }
+
     private View buildMain() {
         mainView = page();
         LinearLayout column = pageColumn();
@@ -263,6 +278,15 @@ public class MainActivity extends Activity {
         });
         gearRow.addView(gear, new LinearLayout.LayoutParams(px(26), px(26)));
         column.addView(gearRow);
+
+        TextView appVersion = text(appVersionLabel(), 10.0f, TERTIARY);
+        appVersion.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams versionParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        versionParams.topMargin = px(2);
+        column.addView(appVersion, versionParams);
 
         return mainView;
     }

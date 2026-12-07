@@ -443,6 +443,7 @@ function createTray() {
 }
 
 ipcMain.handle('dns:status', () => getStatus());
+ipcMain.handle('app:version', () => app.getVersion());
 ipcMain.handle('dns:apply', () => applyDns());
 ipcMain.handle('dns:restore', () => restoreDns());
 

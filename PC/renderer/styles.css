@@ -460,3 +460,10 @@ body {
   outline: 2px solid rgba(0, 113, 227, 0.45);
   outline-offset: 1px;
 }
+
+.app-version {
+  margin: -6px 0 0;
+  color: var(--tertiary);
+  font-size: 10px;
+  text-align: center;
+}
