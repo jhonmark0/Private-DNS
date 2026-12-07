@@ -24,7 +24,7 @@ Private DNS blocks ads and trackers before they load using the NextDNS profile `
 
 All three files are on the [Private DNS download page](https://private-dns-amber.vercel.app/).
 
-Open the link, pick your device, and install. Windows SmartScreen and Android's "install from this source" prompt will show because the builds are unsigned. Turning the switch off, or removing the profile in Settings, restores your previous DNS settings.
+Open the link, pick your device, and install. Windows SmartScreen may warn because the installer is not code-signed, and the app requests administrator approval when it opens so it can change system DNS. Android may ask permission to install from your browser. Turning the switch off, or removing the profile in Settings, restores your previous DNS settings.
 
 
 ## Source and builds

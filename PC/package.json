@@ -1,7 +1,7 @@
 {
   "name": "private-dns",
   "productName": "Private DNS",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "description": "One-click encrypted private DNS for Windows.",
   "main": "main.js",
   "scripts": {
@@ -37,7 +37,8 @@
     },
     "win": {
       "target": "nsis",
-      "icon": "assets/icon.ico"
+      "icon": "assets/icon.ico",
+      "requestedExecutionLevel": "requireAdministrator"
     },
     "nsis": {
       "oneClick": false,

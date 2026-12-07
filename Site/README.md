@@ -24,6 +24,6 @@ Private DNS blocks ads and trackers before they load. It runs as a system-wide D
 
 All three files are on one page: **https://private-dns-amber.vercel.app/**
 
-Open the link, pick your device, and install. Windows SmartScreen may ask before launching the installer, Android may ask permission to install from your browser, and iPhone requires confirmation in Settings. Turning the switch off, or removing the profile in Settings, restores your previous DNS settings.
+Open the link, pick your device, and install. Windows SmartScreen may warn because the installer is not code-signed, and the app requests administrator approval when it opens so it can change system DNS. Android may ask permission to install from your browser, and iPhone requires confirmation in Settings. Turning the switch off, or removing the profile in Settings, restores your previous DNS settings.
 
 The production site is deployed on Vercel: https://private-dns-amber.vercel.app/
