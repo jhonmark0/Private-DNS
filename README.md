@@ -47,6 +47,6 @@ Signing keys and generated build directories are local-only and excluded from Gi
 Android release APKs must use the existing release signing key to install as updates.
 Release installers and update metadata are attached to GitHub releases.
 
-Windows checks for updates at launch and automatically downloads, installs, and restarts
-when a newer release is available. Android checks at launch and offers the APK update;
-Android then requires confirmation in its system installer.
+Windows and Android check for updates at launch and ask before downloading a newer version.
+Both show download progress; Windows installs and restarts when the download finishes, while
+Android requires confirmation in its system installer.

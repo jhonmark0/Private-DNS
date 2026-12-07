@@ -8,5 +8,11 @@ contextBridge.exposeInMainWorld('api', {
   saveSettings: (payload) => ipcRenderer.invoke('settings:save', payload),
   resize: (height) => ipcRenderer.invoke('ui:resize', Number(height)),
   minimize: () => ipcRenderer.invoke('ui:minimize'),
-  close: () => ipcRenderer.invoke('ui:close')
+  close: () => ipcRenderer.invoke('ui:close'),
+  onUpdateProgress: (callback) => {
+    if (typeof callback !== 'function') return () => {};
+    const listener = (_event, progress) => callback(progress);
+    ipcRenderer.on('update:progress', listener);
+    return () => ipcRenderer.removeListener('update:progress', listener);
+  }
 });

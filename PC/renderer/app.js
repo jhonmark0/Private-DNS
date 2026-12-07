@@ -33,7 +33,12 @@
     factNetwork: el('fact-network'),
     factDns: el('fact-dns'),
     factCrypto: el('fact-crypto'),
-    notice: el('notice')
+    notice: el('notice'),
+    updateProgress: el('update-progress'),
+    updateProgressLabel: el('update-progress-label'),
+    updateProgressPercent: el('update-progress-percent'),
+    updateProgressBar: el('update-progress-bar'),
+    updateProgressFill: el('update-progress-fill')
   };
 
   function isIPv4(value) {
@@ -73,6 +78,24 @@
     }
     ui.settingsError.textContent = text;
     ui.settingsError.hidden = false;
+  }
+
+  function renderUpdateProgress(progress) {
+    if (!progress || progress.state === 'failed') {
+      ui.updateProgress.hidden = true;
+      layout();
+      return;
+    }
+    const percent = Math.max(0, Math.min(100, Math.round(Number(progress.percent) || 0)));
+    const version = progress.version ? ` ${progress.version}` : '';
+    ui.updateProgressLabel.textContent = progress.state === 'complete'
+      ? 'Update downloaded. Restarting…'
+      : `Downloading update${version}`;
+    ui.updateProgressPercent.textContent = `${percent}%`;
+    ui.updateProgressBar.setAttribute('aria-valuenow', String(percent));
+    ui.updateProgressFill.style.width = `${percent}%`;
+    ui.updateProgress.hidden = false;
+    layout();
   }
 
   function renderStatus(status) {
@@ -235,6 +258,7 @@
   }
 
   async function init() {
+    if (api && api.onUpdateProgress) api.onUpdateProgress(renderUpdateProgress);
     ui.toggle.addEventListener('click', toggle);
     ui.gear.addEventListener('click', openSettings);
     ui.winMin.addEventListener('click', () => api.minimize());

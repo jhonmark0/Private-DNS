@@ -30,6 +30,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -556,11 +557,13 @@ public class MainActivity extends Activity {
                     JSONArray assets = release.optJSONArray("assets");
                     if (assets == null) return;
                     String apkUrl = null;
+                    long apkSize = -1;
                     for (int i = 0; i < assets.length(); i++) {
                         JSONObject asset = assets.optJSONObject(i);
                         if (asset != null
                                 && "Private-DNS-Android.apk".equals(asset.optString("name"))) {
                             apkUrl = asset.optString("browser_download_url");
+                            apkSize = asset.optLong("size", -1);
                             break;
                         }
                     }
@@ -570,6 +573,7 @@ public class MainActivity extends Activity {
                     }
 
                     final String updateUrl = apkUrl;
+                    final long updateSize = apkSize;
                     handler.post(new Runnable() {
                         @Override
                         public void run() {
@@ -579,8 +583,53 @@ public class MainActivity extends Activity {
                                     .setPositiveButton("Update", new DialogInterface.OnClickListener() {
                                         @Override
                                         public void onClick(DialogInterface dialog, int which) {
-                                            showNotice("Downloading update " + tag + "...", false);
-                                            downloadAndInstallUpdate(updateUrl);
+                                            LinearLayout progressContent = new LinearLayout(MainActivity.this);
+                                            progressContent.setOrientation(LinearLayout.VERTICAL);
+                                            progressContent.setPadding(px(24), px(12), px(24), px(8));
+                                            progressContent.addView(
+                                                    text("Downloading Private DNS " + tag, 13.0f, SECONDARY),
+                                                    new LinearLayout.LayoutParams(
+                                                            LinearLayout.LayoutParams.MATCH_PARENT,
+                                                            LinearLayout.LayoutParams.WRAP_CONTENT
+                                                    )
+                                            );
+
+                                            ProgressBar progressBar = new ProgressBar(
+                                                    MainActivity.this,
+                                                    null,
+                                                    android.R.attr.progressBarStyleHorizontal
+                                            );
+                                            progressBar.setMax(100);
+                                            progressBar.setProgress(0);
+                                            LinearLayout.LayoutParams barParams = new LinearLayout.LayoutParams(
+                                                    LinearLayout.LayoutParams.MATCH_PARENT,
+                                                    LinearLayout.LayoutParams.WRAP_CONTENT
+                                            );
+                                            barParams.topMargin = px(14);
+                                            progressContent.addView(progressBar, barParams);
+
+                                            TextView progressPercent = text("0%", 12.0f, SECONDARY);
+                                            progressPercent.setGravity(Gravity.RIGHT);
+                                            LinearLayout.LayoutParams percentParams = new LinearLayout.LayoutParams(
+                                                    LinearLayout.LayoutParams.MATCH_PARENT,
+                                                    LinearLayout.LayoutParams.WRAP_CONTENT
+                                            );
+                                            percentParams.topMargin = px(6);
+                                            progressContent.addView(progressPercent, percentParams);
+
+                                            AlertDialog progressDialog = new AlertDialog.Builder(MainActivity.this)
+                                                    .setTitle("Downloading update")
+                                                    .setView(progressContent)
+                                                    .setCancelable(false)
+                                                    .create();
+                                            progressDialog.show();
+                                            downloadAndInstallUpdate(
+                                                    updateUrl,
+                                                    updateSize,
+                                                    progressDialog,
+                                                    progressBar,
+                                                    progressPercent
+                                            );
                                         }
                                     })
                                     .setNegativeButton("Later", null)
@@ -597,7 +646,13 @@ public class MainActivity extends Activity {
         }, "private-dns-update-check").start();
     }
 
-    private void downloadAndInstallUpdate(String apkUrl) {
+    private void downloadAndInstallUpdate(
+            String apkUrl,
+            long expectedSize,
+            AlertDialog progressDialog,
+            ProgressBar progressBar,
+            TextView progressLabel
+    ) {
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -614,11 +669,46 @@ public class MainActivity extends Activity {
                         throw new IOException("APK download returned HTTP " + responseCode);
                     }
 
+                    long responseSize = connection.getContentLengthLong();
+                    final long totalBytes = responseSize > 0 ? responseSize : expectedSize;
+                    handler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (!progressDialog.isShowing()) return;
+                            progressBar.setIndeterminate(totalBytes <= 0);
+                            if (totalBytes <= 0) progressLabel.setText("Downloading…");
+                        }
+                    });
+
+                    long downloadedBytes = 0;
+                    int lastPercent = -1;
                     try (InputStream input = connection.getInputStream();
                          FileOutputStream output = new FileOutputStream(apk)) {
                         byte[] buffer = new byte[8192];
                         int read;
-                        while ((read = input.read(buffer)) != -1) output.write(buffer, 0, read);
+                        while ((read = input.read(buffer)) != -1) {
+                            output.write(buffer, 0, read);
+                            downloadedBytes += read;
+                            if (totalBytes > 0) {
+                                int percent = (int) Math.min(100L, downloadedBytes * 100L / totalBytes);
+                                if (percent != lastPercent) {
+                                    lastPercent = percent;
+                                    final int currentPercent = percent;
+                                    handler.post(new Runnable() {
+                                        @Override
+                                        public void run() {
+                                            if (progressDialog.isShowing()) {
+                                                progressBar.setProgress(currentPercent);
+                                                progressLabel.setText(currentPercent + "%");
+                                            }
+                                        }
+                                    });
+                                }
+                            }
+                        }
+                    }
+                    if (totalBytes > 0 && downloadedBytes != totalBytes) {
+                        throw new IOException("APK download size did not match the release metadata");
                     }
 
                     PackageInstaller installer = getPackageManager().getPackageInstaller();
@@ -645,6 +735,12 @@ public class MainActivity extends Activity {
                                 PendingIntent.FLAG_UPDATE_CURRENT
                                         | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0)
                         );
+                        handler.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (progressDialog.isShowing()) progressDialog.dismiss();
+                            }
+                        });
                         session.commit(pending.getIntentSender());
                         sessionId = -1;
                     }
@@ -660,6 +756,7 @@ public class MainActivity extends Activity {
                     handler.post(new Runnable() {
                         @Override
                         public void run() {
+                            if (progressDialog.isShowing()) progressDialog.dismiss();
                             showNotice("Update download failed. Please download it from the website.", true);
                         }
                     });

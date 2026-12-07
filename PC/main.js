@@ -243,15 +243,22 @@ async function restoreDns() {
 let mainWindow = null;
 let tray = null;
 
+function sendUpdateProgress(state, percent, version) {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  mainWindow.webContents.send('update:progress', { state, percent, version });
+}
+
 function setupWindowsUpdater() {
   if (capturePath || !app.isPackaged) return;
-  let downloadRequested = false;
-  autoUpdater.autoDownload = true;
+  let updatePromptOpen = false;
+  let updateDownloading = false;
+  autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.on('error', (error) => {
     console.error('Windows update failed:', error);
-    if (!downloadRequested) return;
-    downloadRequested = false;
+    if (!updateDownloading) return;
+    updateDownloading = false;
+    sendUpdateProgress('failed', 0, '');
     const options = {
       type: 'error',
       title: 'Update download failed',
@@ -261,12 +268,43 @@ function setupWindowsUpdater() {
     if (mainWindow) dialog.showMessageBox(mainWindow, options);
     else dialog.showMessageBox(options);
   });
-  autoUpdater.on('update-available', () => {
-    downloadRequested = true;
+  autoUpdater.on('update-available', async (info) => {
+    if (updatePromptOpen || updateDownloading) return;
+    updatePromptOpen = true;
+    const version = info && info.version ? info.version : 'a new version';
+    try {
+      const options = {
+        type: 'info',
+        title: 'Update available',
+        message: `Private DNS ${version} is available.`,
+        detail: 'Download and install the update now?',
+        buttons: ['Update now', 'Later'],
+        defaultId: 0,
+        cancelId: 1
+      };
+      const result = mainWindow && !mainWindow.isDestroyed()
+        ? await dialog.showMessageBox(mainWindow, options)
+        : await dialog.showMessageBox(options);
+      if (result.response !== 0) return;
+
+      updateDownloading = true;
+      sendUpdateProgress('downloading', 0, version);
+      await autoUpdater.downloadUpdate();
+    } catch (error) {
+      console.error('Windows update download failed:', error);
+    } finally {
+      updatePromptOpen = false;
+    }
+  });
+  autoUpdater.on('download-progress', (progress) => {
+    if (!updateDownloading) return;
+    sendUpdateProgress('downloading', progress.percent, '');
   });
   autoUpdater.on('update-downloaded', () => {
-    downloadRequested = false;
-    autoUpdater.quitAndInstall(true, true);
+    if (!updateDownloading) return;
+    updateDownloading = false;
+    sendUpdateProgress('complete', 100, '');
+    setTimeout(() => autoUpdater.quitAndInstall(true, true), 900);
   });
   autoUpdater.checkForUpdates().catch((error) => {
     console.error('Windows update check failed:', error);
