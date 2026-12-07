@@ -11,9 +11,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$Servers = @('76.76.2.22', '76.76.10.22')
-$Ipv6Servers = @('2606:1a40::22', '2606:1a40:1::22')
-$DohTemplate = 'https://dns.controld.com/1zpxdw8bni3'
+$Servers = @('45.90.28.38', '45.90.30.38')
+$Ipv6Servers = @('2a07:a8c0::df:7239', '2a07:a8c1::df:7239')
+$DohTemplate = 'https://dns.nextdns.io/df7239'
 if ($ServersSpec) {
   $Servers = @($ServersSpec -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 }
@@ -26,7 +26,7 @@ if ($PSBoundParameters.ContainsKey('DohTemplateSpec')) {
 # Without an encrypted resolver the IPv6 resolvers are unknown, so the router's
 # own IPv6 DNS is switched off instead of being replaced.
 $script:useIpv6 = [bool]($DohTemplate -and @($Ipv6Servers).Count -gt 0)
-$DotHost = '1zpxdw8bni3.dns.controld.com'
+$DotHost = 'df7239.dns.nextdns.io'
 $ConflictService = 'ctrld'
 $DnsRegistryRoot = 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces'
 $Dns6RegistryRoot = 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters\Interfaces'

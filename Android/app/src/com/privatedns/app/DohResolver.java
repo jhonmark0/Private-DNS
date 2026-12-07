@@ -8,7 +8,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 final class DohResolver {
-    static final String ENDPOINT = "https://dns.controld.com/1zpxdw8bni3";
+    static final String ENDPOINT = "https://dns.nextdns.io/df7239";
 
     private DohResolver() {
     }

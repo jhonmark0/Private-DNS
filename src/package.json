@@ -1,7 +1,7 @@
 {
   "name": "private-dns",
   "productName": "Private DNS",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "One-click encrypted private DNS for Windows.",
   "main": "main.js",
   "scripts": {

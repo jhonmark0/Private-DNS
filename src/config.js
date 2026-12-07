@@ -1,5 +1,5 @@
 module.exports = {
   appName: 'Private DNS',
-  dohTemplate: 'https://dns.controld.com/1zpxdw8bni3',
-  dnsServers: ['76.76.2.22', '76.76.10.22']
+  dohTemplate: 'https://dns.nextdns.io/df7239',
+  dnsServers: ['45.90.28.38', '45.90.30.38']
 };

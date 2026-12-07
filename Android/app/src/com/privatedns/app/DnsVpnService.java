@@ -24,8 +24,8 @@ public class DnsVpnService extends VpnService implements Runnable {
     private static final String CHANNEL_ID = "private-dns";
     private static final String DNS_ADDRESS = "10.111.222.2";
     private static final int NOTIFICATION_ID = 41;
-    private static final String[] INTERCEPTED_DNS = {"8.8.8.8", "8.8.4.4", "1.1.1.1", "1.0.0.1", "9.9.9.9", "149.112.112.112", "76.76.2.22", "76.76.10.22"};
-    private static final String[] BUILT_IN_SERVERS = {"76.76.2.22", "76.76.10.22"};
+    private static final String[] INTERCEPTED_DNS = {"8.8.8.8", "8.8.4.4", "1.1.1.1", "1.0.0.1", "9.9.9.9", "149.112.112.112", "45.90.28.38", "45.90.30.38"};
+    private static final String[] BUILT_IN_SERVERS = {"45.90.28.38", "45.90.30.38"};
 
     public static volatile boolean active = false;
     public static volatile boolean encrypted = true;

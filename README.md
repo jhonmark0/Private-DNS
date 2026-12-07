@@ -4,7 +4,7 @@
 
 ![Private DNS on Windows: Protection is on, Wi-Fi 8, encrypted](assets/screenshot-windows.png)
 
-Private DNS blocks ads and trackers before they load. It runs as a system-wide DNS over HTTPS filter, so it works in every app and browser, on Wi-Fi and mobile data — not just inside one browser.
+Private DNS blocks ads and trackers before they load using the NextDNS profile `df7239`. It runs as a system-wide DNS over HTTPS filter, so it works in every app and browser, on Wi-Fi and mobile data — not just inside one browser.
 
 ## What it does
 
@@ -39,7 +39,7 @@ The Android source is in Android/app/. It requires JDK 17, Android platform 34,
 and Android build tools 34.0.0. Run bash Android/build.sh from Git Bash, or set
 ANDROID_SDK_ROOT and JAVA_HOME to your local installations.
 
-The iPhone configuration profile is in downloads/.
+The signed iPhone configuration profile is in downloads/ and uses the same NextDNS profile.
 
 Signing keys and generated build directories are local-only and excluded from Git.
 Android release APKs must use the existing release signing key to install as updates.
