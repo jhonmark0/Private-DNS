@@ -1,5 +1,9 @@
 {
   "cleanUrls": true,
+  "rewrites": [
+    { "source": "/", "destination": "/Site/index.html" },
+    { "source": "/privacy.html", "destination": "/Site/privacy.html" }
+  ],
   "headers": [
     {
       "source": "/iPhone/Private-DNS-iPhone.mobileconfig",
