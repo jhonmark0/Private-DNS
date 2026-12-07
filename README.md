@@ -29,9 +29,9 @@ Open the link, pick your device, and install. Windows SmartScreen and Android's 
 
 ## Source and builds
 
-The Windows application source is in src/. Build it with Node.js 20 or newer:
+The Windows application source is in PC/. Build it with Node.js 20 or newer:
 
-    cd src
+    cd PC
     npm ci
     npm run dist
 
@@ -39,7 +39,9 @@ The Android source is in Android/app/. It requires JDK 17, Android platform 34,
 and Android build tools 34.0.0. Run bash Android/build.sh from Git Bash, or set
 ANDROID_SDK_ROOT and JAVA_HOME to your local installations.
 
-The signed iPhone configuration profile is in downloads/ and uses the same NextDNS profile.
+The signed iPhone configuration profile is in iPhone/Private-DNS-iPhone.mobileconfig
+and uses the same NextDNS profile. Keep this signed file unchanged; regenerating a
+modified profile requires its original signing key, which is not stored in this repository.
 
 Signing keys and generated build directories are local-only and excluded from Git.
 Android release APKs must use the existing release signing key to install as updates.

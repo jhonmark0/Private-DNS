@@ -3,9 +3,8 @@
 /Android/build/
 /Android/*.apk
 /Android/*.idsig
-/PC/
 /release-v*/
-/src/node_modules/
+/PC/node_modules/
 /iPhone/site/dist/
 
 # Local signing keys and machine-specific files
