@@ -26,6 +26,8 @@ All three files are on one page: **https://private-dns-amber.vercel.app/**
 
 Open the link, pick your device, and install. Windows SmartScreen may warn because the installer is not code-signed, and the app requests administrator approval when it opens so it can change system DNS. Android may ask permission to install from your browser, and iPhone requires confirmation in Settings. Turning the switch off, or removing the profile in Settings, restores your previous DNS settings.
 
-The production site is deployed on Vercel: https://private-dns-amber.vercel.app/
+The primary site is deployed on Vercel: https://private-dns-amber.vercel.app/
+
+The same static site is mirrored on GitHub Pages: https://jhonmark0.github.io/Private-DNS/
 
 The download buttons load their current GitHub Release URLs from `downloads/manifest.json`. Installers remain release assets rather than being duplicated in the repository.
