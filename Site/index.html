@@ -444,7 +444,7 @@
     </div>
 
     <h2 class="section-title" id="download">Download</h2>
-    <p class="section-sub">Pick your device. Downloads are hosted on the official GitHub release.</p>
+    <p class="section-sub" id="download-status" role="status" aria-live="polite">Pick your device. Downloads are hosted on the official GitHub release.</p>
     <div class="downloads">
       <section class="card dl">
         <div class="dl-top">
@@ -456,7 +456,7 @@
             <p>Windows 10 and 11 · 97 MB</p>
           </div>
         </div>
-        <a class="btn primary" href="https://github.com/jhonmark0/Private-DNS/releases/latest/download/Private-DNS-Windows-Setup.exe">Download for Windows</a>
+        <a class="btn primary" href="https://github.com/jhonmark0/Private-DNS/releases/latest/download/Private-DNS-Windows-Setup.exe" data-download="windows">Download for Windows</a>
         <p class="dl-note">Run the setup, then switch on Private DNS.</p>
       </section>
 
@@ -470,7 +470,7 @@
             <p>Android 7.0 and later · 69 KB</p>
           </div>
         </div>
-        <a class="btn primary" href="https://github.com/jhonmark0/Private-DNS/releases/latest/download/Private-DNS-Android.apk">Download for Android</a>
+        <a class="btn primary" href="https://github.com/jhonmark0/Private-DNS/releases/latest/download/Private-DNS-Android.apk" data-download="android">Download for Android</a>
         <p class="dl-note">Open the file and allow install from this source.</p>
       </section>
 
@@ -484,7 +484,7 @@
             <p>iOS 14 and later · Profile</p>
           </div>
         </div>
-        <a class="btn primary" href="https://github.com/jhonmark0/Private-DNS/releases/latest/download/Private-DNS-iPhone.mobileconfig">Install on iPhone</a>
+        <a class="btn primary" href="https://github.com/jhonmark0/Private-DNS/releases/latest/download/Private-DNS-iPhone.mobileconfig" data-download="iphone">Install on iPhone</a>
         <p class="dl-note">Open in Safari, then install in Settings.</p>
       </section>
     </div>
@@ -557,6 +557,28 @@
   </main>
   <script>
     (function () {
+      var downloadStatus = document.getElementById('download-status');
+      fetch('downloads/manifest.json', { cache: 'no-cache' })
+        .then(function (response) {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return response.json();
+        })
+        .then(function (manifest) {
+          ['windows', 'android', 'iphone'].forEach(function (platform) {
+            var link = document.querySelector('[data-download="' + platform + '"]');
+            var url = manifest[platform];
+            if (!link || typeof url !== 'string' || !url.startsWith('https://github.com/jhonmark0/Private-DNS/releases/latest/download/')) {
+              throw new Error('Invalid download URL for ' + platform);
+            }
+            link.href = url;
+          });
+          downloadStatus.textContent = 'Pick your device. Downloads are hosted on the official GitHub release.';
+        })
+        .catch(function (error) {
+          console.error('Unable to load the download manifest.', error);
+          downloadStatus.textContent = 'Download links could not be refreshed. The displayed links still point to the latest GitHub release.';
+        });
+
       function scrollToHash(hash, smooth) {
         var el = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1)));
         if (!el) return false;

@@ -1,0 +1,5 @@
+{
+  "windows": "https://github.com/jhonmark0/Private-DNS/releases/latest/download/Private-DNS-Windows-Setup.exe",
+  "android": "https://github.com/jhonmark0/Private-DNS/releases/latest/download/Private-DNS-Android.apk",
+  "iphone": "https://github.com/jhonmark0/Private-DNS/releases/latest/download/Private-DNS-iPhone.mobileconfig"
+}
