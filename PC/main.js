@@ -119,11 +119,14 @@ function runPowerShell(args, timeoutMs = 30000) {
 }
 
 function mockStatus() {
+  const { servers } = dnsSpecs();
+  const customDns = servers.length > 0;
   return {
     ok: true,
     active: mockActive,
     encrypted: mockActive,
-    dns: mockActive ? config.dnsServers : ['127.0.0.1'],
+    dns: mockActive && customDns ? servers : [],
+    customDns,
     interfaceAlias: 'Wi-Fi 8',
     interfaceGuid: 'mock',
     isAdmin: false,
@@ -135,7 +138,8 @@ function mockStatus() {
 
 async function getStatus() {
   if (mockSetting) return mockStatus();
-  const { serversSpec, templateSpec } = dnsSpecs();
+  const { servers, serversSpec, templateSpec } = dnsSpecs();
+  const customDns = servers.length > 0;
   const result = await runPowerShell(
     [
       '-NoProfile',
@@ -158,13 +162,19 @@ async function getStatus() {
     25000
   );
   try {
-    return extractJson(result.out);
+    const status = extractJson(result.out);
+    return {
+      ...status,
+      customDns,
+      dns: customDns ? status.dns : []
+    };
   } catch {
     return {
       ok: false,
       active: false,
       encrypted: false,
       dns: [],
+      customDns,
       interfaceAlias: '',
       error: (result.err || result.out || 'Could not read the DNS settings.').trim()
     };

@@ -137,7 +137,9 @@
     ui.chipCrypto.classList.toggle('on', encrypted);
 
     ui.factNetwork.textContent = network;
-    ui.factDns.textContent = active && dns.length ? dns.join(' · ') : 'Automatic';
+    ui.factDns.textContent = active
+      ? (status.customDns && dns.length ? dns.join(' · ') : 'Private')
+      : 'Automatic';
     ui.factCrypto.textContent = encrypted ? 'Encrypted' : 'Not in use';
     ui.factCrypto.classList.toggle('on', encrypted);
 

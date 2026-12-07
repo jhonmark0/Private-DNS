@@ -464,7 +464,10 @@ public class MainActivity extends Activity {
         setChipDot(chipCrypto, encrypted ? GREEN : DOT_OFF);
 
         factNetwork.setText(network);
-        factDns.setText(active ? join(DnsVpnService.serversUsed) : "Automatic");
+        String[] customServers = Settings.getServers(this);
+        factDns.setText(active
+                ? customServers.length > 0 ? join(customServers) : "Private"
+                : "Automatic");
         factCrypto.setText(encrypted ? "Encrypted" : "Not in use");
         factCrypto.setTextColor(encrypted ? GREEN_TEXT : TEXT);
     }
