@@ -6,6 +6,8 @@
 /release-v*/
 /PC/node_modules/
 /iPhone/site/dist/
+/Site/.git/
+/Site/downloads/
 
 # Local signing keys and machine-specific files
 *.jks
